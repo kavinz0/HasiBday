@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { birthdayConfig as C, type Memory } from "../config";
 import { reducedMotion } from "../lib/quality";
-import { Bug, Sprig } from "./Bits";
+import { Bug, Sprig, SunflowerMark } from "./Bits";
 
 const M: Memory[] = C.memories;
 const tilt = (i: number) => [-4, 3, -2, 5, -3, 2, -5, 4][i % 8];
@@ -18,6 +18,7 @@ export default function Journal() {
         </header>
         {M.length === 0 ? <Empty /> : (
           <>
+            {M.some((m) => m.cutout) && <Stickers onOpen={setOpen} />}
             <Board onOpen={setOpen} />
             {M.length >= 2 && <Wheel onOpen={setOpen} />}
           </>
@@ -179,6 +180,73 @@ function Wheel({ onOpen }: { onOpen: (i: number) => void }) {
         <span className="hand">{m.caption}</span>
         {m.date && <small>{m.date}</small>}
       </button>
+    </div>
+  );
+}
+
+/**
+ * Background-removed cut-outs floating like stickers. They bob gently, drift with the pointer
+ * (nearer ones move more), can be dragged with a mouse, and open the full photo when tapped.
+ */
+function Stickers({ onOpen }: { onOpen: (i: number) => void }) {
+  const items = M.map((m, i) => ({ m, i })).filter((x) => x.m.cutout).slice(0, 4);
+  const field = useRef<HTMLDivElement>(null);
+  const [off, setOff] = useState<Record<number, { x: number; y: number }>>({});
+  const drag = useRef<{ i: number; sx: number; sy: number; ox: number; oy: number; moved: number } | null>(null);
+  const [top, setTop] = useState(-1);
+
+  useEffect(() => {
+    const el = field.current;
+    if (!el || reducedMotion) return;
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+      el.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+    };
+    const scroll = () => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--sy", ((r.top + r.height / 2 - innerHeight / 2) / innerHeight).toFixed(3));
+    };
+    el.addEventListener("pointermove", move);
+    addEventListener("scroll", scroll, { passive: true });
+    scroll();
+    return () => { el.removeEventListener("pointermove", move); removeEventListener("scroll", scroll); };
+  }, []);
+
+  const down = (i: number) => (e: React.PointerEvent) => {
+    setTop(i);
+    if (e.pointerType === "touch") { drag.current = { i, sx: e.clientX, sy: e.clientY, ox: 0, oy: 0, moved: 0 }; return; }
+    const o = off[i] ?? { x: 0, y: 0 };
+    drag.current = { i, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, moved: 0 };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const move = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    d.moved = Math.max(d.moved, Math.abs(dx) + Math.abs(dy));
+    if (e.pointerType !== "touch") setOff((o) => ({ ...o, [d.i]: { x: d.ox + dx, y: d.oy + dy } }));
+  };
+  const up = (i: number) => () => {
+    const d = drag.current;
+    drag.current = null;
+    if (d && d.moved < 8) onOpen(i);
+  };
+
+  return (
+    <div className="stickers" ref={field}>
+      <SunflowerMark className="st-sf a" /><SunflowerMark className="st-sf b" /><SunflowerMark className="st-sf c" />
+      {items.map(({ m, i }, k) => (
+        <button key={m.src} className={`sticker s${k} ${top === i ? "front" : ""} ${drag.current?.i === i ? "held" : ""}`}
+          style={{ translate: off[i] ? `${off[i].x}px ${off[i].y}px` : undefined }}
+          aria-label={`Open photo: ${m.caption}`} data-perch={k === 1 ? "tr" : undefined}
+          onPointerDown={down(i)} onPointerMove={move} onPointerUp={up(i)} onPointerCancel={() => { drag.current = null; }}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(i); } }}>
+          <span className="st-float"><img src={m.cutout} alt="" draggable={false} /></span>
+          <span className="hand st-cap">{m.caption}</span>
+        </button>
+      ))}
+      <p className="st-hint hand">Tap a sticker to see the photo</p>
     </div>
   );
 }

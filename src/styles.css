@@ -1,4 +1,4 @@
-/* The Sunflower Slumber: ivory paper, sunflower gold for light, ladybug red only for small things. */
+/* Hasini's 13th Birthday: ivory paper, sunflower gold for light, ladybug red only for small things. */
 :root {
   --ivory: #F8F5EF; --sun: #E8BE4D; --gold: #D9A832; --green: #536348; --red: #C94C48; --cherry: #A93635;
   --ink: #27251F; --blush: #EAC9C6; --beige: #EDE5D7; --muted: #6b6558; --line: #e2d8c6; --paper: #fdfbf6;
@@ -109,12 +109,13 @@ button { font: inherit; color: inherit; }
 
 /* journal */
 .journal { background: var(--ivory); }
-.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 34px; padding: 10px; }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 34px; padding: 10px; align-items: start; }
 .polaroid { position: relative; margin: 0; background: #fffdf8; padding: 12px 12px 14px; border-radius: 3px; rotate: var(--r, 0deg);
   box-shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 24px 40px -26px rgba(60, 40, 15, .5); transition: rotate .35s, box-shadow .3s; touch-action: pan-y; user-select: none; }
 .polaroid.lifted { z-index: 5; box-shadow: 0 40px 60px -30px rgba(60, 40, 15, .6); cursor: grabbing; }
-.polaroid .ph { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: var(--beige); overflow: hidden; cursor: zoom-in; border-radius: 1px; }
-.polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.polaroid .ph { display: block; width: 100%; padding: 0; border: 0; background: var(--beige); overflow: hidden; cursor: zoom-in; border-radius: 1px; }
+.polaroid img { width: 100%; height: auto; display: block; pointer-events: none; }
+.polaroid.blank .ph { aspect-ratio: 1; }
 .polaroid figcaption { padding-top: 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .polaroid figcaption .hand { font-size: 23px; line-height: 1.1; }
 .polaroid figcaption small { color: var(--muted); font-size: 13px; white-space: nowrap; }
@@ -151,10 +152,44 @@ button { font: inherit; color: inherit; }
 .wheel .stop.sel circle:not(.hit) { fill: var(--red); stroke: var(--red); stroke-opacity: 1; }
 .wheel-btns { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
 .wheel-preview { border: 0; padding: 14px 14px 18px; background: #fffdf8; text-align: left; cursor: zoom-in; border-radius: 3px; box-shadow: 0 30px 50px -34px rgba(60, 40, 15, .55); display: grid; gap: 6px; }
-.wheel-preview img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.wheel-preview img { width: 100%; height: min(62vh, 560px); object-fit: contain; background: var(--beige); }
 .wheel-preview .hand { font-size: 28px; }
 .wheel-preview small { color: var(--muted); }
 @media (max-width: 760px) { .wheel-wrap { grid-template-columns: minmax(0, 1fr); } }
+
+/* floating cut-out stickers */
+.stickers { position: relative; height: clamp(460px, 52vw, 640px); margin: 0 auto clamp(40px, 7vw, 90px); max-width: 1100px; --mx: 0; --my: 0; --sy: 0;
+  background: radial-gradient(42% 48% at 50% 55%, rgba(232, 190, 77, .38), rgba(232, 190, 77, .12) 60%, transparent 75%); }
+.sticker { position: absolute; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  transform: translate(calc(var(--mx) * var(--d) * 18px), calc(var(--my) * var(--d) * 12px + var(--sy) * var(--d) * -60px)) rotate(var(--r)); transition: transform .5s cubic-bezier(.2, .7, .2, 1); z-index: var(--z); }
+.sticker.front { z-index: 9; }
+.sticker.held { cursor: grabbing; transition: none; }
+.st-float { display: block; height: 100%; animation: bob var(--t) ease-in-out infinite; animation-delay: calc(var(--t) * -0.37); }
+.sticker img { height: 100%; width: auto; display: block; filter: drop-shadow(0 20px 18px rgba(70, 45, 15, .28)) drop-shadow(0 2px 2px rgba(70, 45, 15, .2)); transition: filter .3s, scale .3s; }
+.sticker:hover img, .sticker.held img { filter: drop-shadow(0 34px 26px rgba(70, 45, 15, .32)) drop-shadow(0 2px 2px rgba(70, 45, 15, .2)); scale: 1.03; }
+.sticker:focus-visible { outline: none; }
+.sticker:focus-visible img { filter: drop-shadow(0 0 0 var(--cherry)) drop-shadow(0 0 3px var(--cherry)); }
+.st-cap { position: absolute; left: 50%; bottom: -6px; translate: -50% 0; white-space: nowrap; font-size: 22px; background: var(--paper); padding: 2px 12px; border-radius: 999px;
+  box-shadow: 0 6px 14px -8px rgba(60, 40, 15, .5); rotate: calc(var(--r) * -1); pointer-events: none; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(1.2deg); } }
+.sticker.s0 { left: 2%; top: 12%; height: 80%; --r: -6deg; --d: .7; --t: 7s; --z: 2; }
+.sticker.s1 { left: 20%; top: 2%; height: 74%; --r: 4deg; --d: 1.1; --t: 8.4s; --z: 3; }
+.sticker.s2 { left: 47%; top: 6%; height: 86%; --r: -3deg; --d: .85; --t: 6.6s; --z: 4; }
+.sticker.s3 { left: 72%; top: 4%; height: 82%; --r: 5deg; --d: 1.25; --t: 9.2s; --z: 3; }
+.st-sf { position: absolute; width: 54px; height: 54px; animation: bob 10s ease-in-out infinite; }
+.st-sf.a { left: 16%; top: 78%; } .st-sf.b { right: 4%; top: 2%; width: 40px; height: 40px; animation-delay: -4s; } .st-sf.c { left: 44%; top: 0; width: 30px; height: 30px; animation-delay: -7s; }
+.st-hint { position: absolute; left: 0; right: 0; bottom: -40px; text-align: center; font-size: 22px; color: var(--muted); }
+@media (max-width: 700px) {
+  .stickers { height: 640px; }
+  .sticker.s0 { left: -2%; top: 0; height: 44%; }
+  .sticker.s1 { left: 38%; top: 3%; height: 40%; }
+  .sticker.s2 { left: -1%; top: 49%; height: 46%; }
+  .sticker.s3 { left: 46%; top: 51%; height: 44%; }
+  .st-cap { font-size: 17px; }
+  .sticker.s0 .st-cap, .sticker.s2 .st-cap { left: 6%; translate: 0 0; }
+  .sticker.s1 .st-cap, .sticker.s3 .st-cap { left: auto; right: 0; translate: 0 0; }
+  .sticker.s3 .st-cap { bottom: -34px; }
+}
 
 /* garden */
 .garden { background: linear-gradient(var(--ivory), #f4e6c4 30%); padding-bottom: 0; }

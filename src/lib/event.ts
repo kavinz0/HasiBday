@@ -39,7 +39,7 @@ export function buildIcs(now = new Date()) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Sunflower Slumber//Invitation//EN",
+    "PRODID:-//Hasini Birthday//Invitation//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VTIMEZONE",

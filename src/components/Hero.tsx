@@ -163,7 +163,7 @@ export default function Hero({ skipIntro }: { skipIntro: boolean }) {
       {phase !== "done" && <button className="skip" onClick={skip} disabled={!ready}>Skip intro</button>}
 
       <div className="hero-copy" hidden={phase !== "done"}>
-        <p className="hand">The Sunflower Slumber</p>
+        <p className="hand">A 13th birthday sleepover</p>
         <h1>{C.headline}</h1>
         <p className="lede">Let's make this a night to remember.</p>
         <p className="editorial">{C.editorial}</p>

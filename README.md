@@ -1,4 +1,4 @@
-# The Sunflower Slumber
+# Hasini's 13th Birthday
 
 Hasini's 13th birthday invitation: React + TypeScript + Vite + Three.js + GSAP, hosted on Vercel.
 

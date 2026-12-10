@@ -12,13 +12,15 @@ export type Memory = {
   date?: string;
   /** Show a tiny ladybug on this photo. */
   ladybug?: boolean;
+  /** Background-removed PNG/WebP of the same photo, shown as a floating sticker. */
+  cutout?: string;
 };
 
 export const birthdayConfig = {
   birthdayGirl: "Hasini Selvakumar",
   firstName: "Hasini",
   age: 13,
-  theme: "The Sunflower Slumber",
+  theme: "Hasini's 13th Birthday",
   eventType: "Birthday Sleepover",
 
   startDate: "2026-12-18",
@@ -49,8 +51,14 @@ export const birthdayConfig = {
     endpoint: "/api/rsvp",
   },
 
-  /** Photos for the memory journal. Put the files in /public/photos and list them here. */
-  memories: [] as Memory[],
+  /** Photos for the memory journal. Put the files in /public/photos and list them here.
+   *  cutout: optional background-removed version in /public/cutouts, shown as a floating sticker. */
+  memories: [
+    { src: "/photos/peace.jpg", cutout: "/cutouts/peace.webp", caption: "Peace signs, always", ladybug: true },
+    { src: "/photos/lei.jpg", cutout: "/cutouts/lei.webp", caption: "Lei'd back", date: "July 3, 2026" },
+    { src: "/photos/coast.jpg", cutout: "/cutouts/coast.webp", caption: "Ocean breeze", date: "July 4, 2026", ladybug: true },
+    { src: "/photos/palms.jpg", cutout: "/cutouts/palms.webp", caption: "Shrug, but make it tropical", date: "July 4, 2026" },
+  ] as Memory[],
 
   /** Messages revealed when a sunflower is tapped in the garden. */
   gardenMessages: [
